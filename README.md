@@ -25,17 +25,3 @@ RVOS produces pixel masks; OVOT produces bounding boxes.
 | ![RVOS follows the brown cup with a green mask as the camera moves.](docs/media/rvos-demo.gif) | ![OVOT follows the brown cup with a yellow bounding box as the camera moves.](docs/media/ovot-demo.gif) |
 
 The left clip shows the original 640 × 360 optical-flow run from the September 18 RVOS cup experiment (`video2_brown`, source frames 90–270). The right clip is an excerpt from the archived OVOT demo. Each loop follows its own recording. [Full OVOT video](ovot/demo_brown_cup_640p.mp4)
-
-## Branches and source versions
-
-Both projects now live together on `main`; use directories to select a project.
-
-| Historical branch | Role | Imported version |
-| --- | --- | --- |
-| `referring-video-object-segmentation` | Original RVOS snapshot | `02c2796` → `rvos/` |
-| `open-vocabulary-object-tracking` | Original OVOT snapshot | `6719aae` → `ovot/` |
-| `feature/live-tracker` | Camera and motion-prediction extension of OVOT | Kept separate; not imported |
-
-Future feature work can use short-lived branches and merge into the relevant directory on `main`.
-Historical branches remain available for reproducing earlier layouts.
-The separate StreamingRVOS / Cutie research experiments are not included in this repository.
