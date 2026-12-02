@@ -6,7 +6,7 @@ echo "=== Open-Vocabulary Tracker Setup ==="
 
 # 1. Python packages
 echo "[1/3] Installing Python packages..."
-$PYTHON -m pip install -r requirements.txt 2>&1 | tail -3
+"$PYTHON" -m pip install -r requirements.txt
 
 # 2. Compile C++
 echo "[2/3] Compiling C++ tracker..."
@@ -40,13 +40,8 @@ if [ ! -d models/bert-base-uncased ] || [ ! -f models/bert-base-uncased/pytorch_
     cd ../..
 fi
 
-
-# 4. spaCy model
-echo "[4/4] Checking spaCy model..."
-$PYTHON -m spacy download en_core_web_sm 2>&1 | tail -2
-
 echo ""
 echo "=== Setup complete ==="
 echo "Total model size: $(du -sh models/ | cut -f1)"
 echo ""
-echo "Run: bash run.sh --video input.mp4 --query 'brown cup'"
+echo "Run: bash run.sh --video input.mp4 --query 'cup'"

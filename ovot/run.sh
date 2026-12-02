@@ -17,11 +17,11 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [ -z "$VIDEO" ] || [ -z "$QUERY" ]; then
-    echo "Usage: bash run.sh --video input.mp4 --query 'brown cup' [--output result.mp4]"
+    echo "Usage: bash run.sh --video input.mp4 --query 'cup' [--output result.mp4]"
     echo ""
     echo "Options:"
     echo "  --video    Input video path"
-    echo "  --query    Object description (e.g. 'brown cup', 'mouse')"
+    echo "  --query    Object description (e.g. 'cup', 'mouse')"
     echo "  --output   Output video path (default: output.mp4)"
     echo "  --python   Python path (default: python3)"
     exit 1

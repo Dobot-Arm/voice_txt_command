@@ -1,7 +1,10 @@
 torch
-transformers
+transformers>=4.50,<5
 accelerate
 bitsandbytes
 soundfile
 Pillow
 PyYAML
+numpy
+opencv-python
+ultralytics

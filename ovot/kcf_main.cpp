@@ -2,8 +2,6 @@
 #include <opencv2/opencv.hpp>
 #include <opencv2/tracking.hpp>
 #include <iostream>
-#include <fstream>
-#include <sstream>
 #include <string>
 #include <vector>
 #include <chrono>
@@ -15,7 +13,6 @@
 #include <sys/stat.h>
 #include <sys/wait.h>
 #include <thread>
-#include <mutex>
 #include <atomic>
 
 // 配置
@@ -31,7 +28,6 @@ const float CONF_THRESHOLD = 0.5f;
 const int MAX_MISS = 2;
 const int TARGET_FPS = 30;
 const float FRAME_INTERVAL = 1.0f / TARGET_FPS;
-const float CAM_READ_TIME = 0.003f;
 const float TRACK_SCALE = 1.0f / 3.0f;
 int SHM_H = 0, SHM_W = 0;
 const int SHM_C = 3;
@@ -72,7 +68,6 @@ cv::Rect predict_next() {
 }
 
 // 全局状态
-std::mutex result_mtx;
 struct GDinoResult {
     bool valid = false;
     cv::Rect bbox;
@@ -80,7 +75,6 @@ struct GDinoResult {
     int frame_idx = 0;
     float det_ms = 0;
 };
-GDinoResult latest_result;
 std::atomic<bool> gdino_pending(false);
 
 // 共享内存

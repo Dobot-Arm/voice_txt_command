@@ -438,23 +438,18 @@ def main() -> None:
         )
         text_thread.start()
 
-    latest_frame: Optional[np.ndarray] = None
-    latest_dets: Optional[Dict[str, Any]] = None
-    frame_index = 0
-
     recording = False
     recorded: List[Dict[str, Any]] = []
     start_record: Optional[Dict[str, Any]] = None
     vlm_pending = False
     vlm_done = False
     vlm_bbox: Optional[List[float]] = None
-    vlm_command: Optional[Dict[str, Any]] = None
     target_mask: Optional[np.ndarray] = None
     prev_gray: Optional[np.ndarray] = None
     prev_mask: Optional[np.ndarray] = None
 
     def _vlm_worker(text: str, image: Image.Image) -> None:
-        nonlocal vlm_done, vlm_bbox, vlm_command, vlm_pending
+        nonlocal vlm_done, vlm_bbox, vlm_pending
         try:
             vlm_command = run_vlm(
                 model=vlm_model,
@@ -473,7 +468,6 @@ def main() -> None:
         except Exception as exc:
             print(f"[vlm] error: {exc}")
             vlm_bbox = []
-            vlm_command = None
         vlm_done = True
         vlm_pending = False
 
@@ -482,14 +476,10 @@ def main() -> None:
             ret, frame = cap.read()
             if not ret:
                 break
-            frame_index += 1
             frame = _resize_frame(frame, args.max_side)
 
             dets = _yolo_detect(yolo_model, frame)
             gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-
-            latest_frame = frame
-            latest_dets = dets
 
             if recording:
                 recorded.append(
@@ -498,13 +488,11 @@ def main() -> None:
 
             while not transcript_queue.empty() and not vlm_pending:
                 text = transcript_queue.get()
-                if latest_frame is None or latest_dets is None:
-                    continue
                 start_record = {
-                    "frame": latest_frame.copy(),
+                    "frame": frame.copy(),
                     "gray": gray.copy(),
-                    "boxes": latest_dets["boxes"],
-                    "masks": latest_dets["masks"],
+                    "boxes": dets["boxes"],
+                    "masks": dets["masks"],
                 }
                 recorded = [start_record]
                 recording = True

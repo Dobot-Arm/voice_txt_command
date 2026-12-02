@@ -7,11 +7,9 @@ import torch
 from PIL import Image
 from transformers import (
     AutoProcessor,
-    AutoModelForImageTextToText,
     AutoTokenizer,
-    BitsAndBytesConfig,
 )
-from command_from_text import load_vlm, run_vlm
+from command_from_text import load_vlm
 from utils import load_config, extract_json_block, safe_json_loads
 
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
@@ -254,35 +252,3 @@ def run_vlm_bbox(
     bbox = extract_bbox_from_text(text, image.size)
 
     return {**command, "bbox": bbox}
-
-def main():
-    from PIL import Image
-    # 1) 加载 VLM（或外部传入已加载的 model）
-    processor, tokenizer, model = load_vlm_bbox(
-        model_id="../hf_models/Qwen2.5-VL-7B-Instruct",
-        device="cuda",
-        load_4bit=True,
-    )
-    result = run_vlm(
-        model=model,
-        tokenizer=tokenizer,
-        text="get the blue surfboard",
-        config_path="config.yaml"
-    ) 
-    # 2) 示例：直接给 command + image
-    command = result
-    print(command)
-    image = Image.open("/home/user/.cache/kagglehub/datasets/awsaf49/coco-2017-dataset/versions/2/coco2017/val2017/000000002261.jpg").convert("RGB")
-
-    result = run_vlm_bbox(
-        processor=processor,
-        model=model,
-        image=image,
-        command=command,
-        config_path="config.yaml",
-    )
-
-    print(result)
-
-if __name__ == "__main__":
-    main()

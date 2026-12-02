@@ -1,6 +1,6 @@
 import os
 import torch
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 from transformers import (
     AutoConfig,
@@ -10,7 +10,13 @@ from transformers import (
     BitsAndBytesConfig,
 )
 
-from utils import *
+from utils import (
+    extract_json_block,
+    fallback_parse_fields,
+    load_config,
+    normalize_command,
+    safe_json_loads,
+)
 
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
@@ -34,10 +40,8 @@ def load_vlm(model_id: str, device="cuda", load_4bit=False, load_8bit=False):
 
     quant = None
     if load_4bit:
-        from transformers import BitsAndBytesConfig
         quant = BitsAndBytesConfig(load_in_4bit=True)
     elif load_8bit:
-        from transformers import BitsAndBytesConfig
         quant = BitsAndBytesConfig(load_in_8bit=True)
 
     model = model_cls.from_pretrained(
@@ -137,21 +141,3 @@ def run_vlm(
     # 5. 归一化
     command = normalize_command(raw, text, action_hints, attribute_hints)
     return command
-
-def main():
-    model, tokenizer = load_vlm(
-        model_id="../hf_models/Qwen2.5-VL-7B-Instruct",
-        device="cuda",
-        load_4bit=True
-    ) 
-    
-    result = run_vlm(
-        model=model,
-        tokenizer=tokenizer,
-        text="把桌子上的红色杯子拿起来",
-        config_path="config.yaml"
-    ) 
-    print(result) # dict
-
-if __name__ == "__main__":
-    main()

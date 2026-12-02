@@ -356,12 +356,12 @@ def main() -> None:
     )
     parser.add_argument(
         "--whisper-model",
-        default="/home/user/nelson/voice_txt_command/hf_models/whisper-small",
+        default="./hf_models/whisper-small",
         help="Whisper model id",
     )
     parser.add_argument(
         "--qwen-model",
-        default="/home/user/nelson/voice_txt_command/hf_models/qwen2.5-7b-instruct",
+        default="./hf_models/qwen2.5-7b-instruct",
         help="Qwen model id",
     )
     parser.add_argument(

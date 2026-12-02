@@ -2,17 +2,14 @@ import argparse
 import json
 import os
 import re
-import sys
 from typing import Any, Dict, List, Optional, Tuple
 
 from PIL import Image
 import torch
 from transformers import AutoProcessor, AutoModelForVision2Seq, BitsAndBytesConfig
 
-sys.path.append(os.path.dirname(__file__))
-
-from config_utils import load_config
-from shared_utils import (
+from src.utils import (
+    load_config,
     extract_bbox,
     extract_json_block,
     fallback_parse_fields,

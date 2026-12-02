@@ -172,8 +172,6 @@ def start_voice_listener(asr, on_command: Callable[[dict], None],
     5. 回调 on_command({"action": "pick up", "query": "brown cup"})
     """
     def _listener():
-        from asr_whisper import transcribe_audio
-
         hp_filter = HighPassFilter(cutoff=200.0, fs=RATE)
         chunk_duration = (CHUNK / (SAMPLE_WIDTH * CHANNELS)) / RATE
         window_chunks = max(1, int(START_WINDOW_SECONDS / chunk_duration))
@@ -229,10 +227,15 @@ def start_voice_listener(asr, on_command: Callable[[dict], None],
                     duration = len(buffer) / (SAMPLE_WIDTH * CHANNELS * RATE)
                     if duration >= MIN_SPEECH_SECONDS:
                         audio = _bytes_to_float32(buffer)
-                        text = transcribe_audio(
-                            asr=asr, audio=audio,
-                            sample_rate=RATE, language=language,
-                            return_timestamps=False)
+                        generate_kwargs = {"task": "transcribe"}
+                        if language:
+                            generate_kwargs["language"] = language
+                        result = asr(
+                            {"array": audio, "sampling_rate": RATE},
+                            generate_kwargs=generate_kwargs,
+                            return_timestamps=False,
+                        )
+                        text = result["text"].strip()
                         print(f"[Voice] Recognized: {text}", flush=True)
 
                         cmd = parse_command(text)
