@@ -10,6 +10,8 @@ RVOS produces pixel masks; OVOT produces bounding boxes.
 
 On an RTX 4090, the RVOS variant with half-resolution optical flow processed frames after the first mask at **31.9 FPS**, **1.98×** the throughput of StreamingRVOS-1B (16.1 FPS). Its masks matched the full-resolution RVOS variant pixel for pixel on all 403 test frames. [RVOS benchmark](rvos/README.md#benchmark)
 
+Across 18 paired OVOT runs on an RTX 3090, running GroundingDINO asynchronously reduced the tracking thread’s median per-run P95 frame time from **131 ms to 10 ms** compared with synchronous detection on the same frames. In the YCB mustard bottle sequence, the target was fully occluded for 60 frames. The tracker recovered **4–7 frames after the bottle reappeared** across three runs (4, 4 and 7 frames). Recovery began at the first of 10 consecutive frames with box IoU ≥ 0.5.
+
 ## Pipeline
 
 ![Two inference pipelines. RVOS grounds a command with Qwen2.5-VL, selects a YOLO mask and propagates it with optical flow. OVOT sends indexed GroundingDINO detections to a KCF tracker that follows the target between corrections.](docs/media/pipeline.png)
