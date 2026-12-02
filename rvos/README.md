@@ -2,6 +2,18 @@
 
 Ask for an object in a recorded video, for example “segment the white cup”. Qwen2.5-VL locates the object in the frame where the command arrives. YOLO-Seg supplies candidate masks, and optical flow associates the selected mask with candidates in later frames. The OpenCV window displays the target mask over the video.
 
+## Benchmark
+
+Optical flow accounted for about 72% of frame processing time in the original pipeline. The video script computes flow at the frame resolution. The benchmark variant halves the width and height for flow estimation while keeping the output masks at 640 × 360. Both RVOS variants produced identical masks on all 403 test frames.
+
+| Pipeline | FPS after first mask | Time to first mask | FPS including first mask |
+| --- | ---: | ---: | ---: |
+| RVOS · 640 × 360 flow | 13.8 | 1.99 s | 11.5 |
+| RVOS · 320 × 180 flow | **31.9** | 2.02 s | **21.6** |
+| StreamingRVOS-1B | 16.1 | **0.25 s** | 15.7 |
+
+Each pipeline ran three times on the same RTX 4090 with identical text queries and predecoded frames from three cup clips. After the first mask in each clip, 400 frames remained per run. Timing covers inference from RGB input to CPU mask and excludes model loading, video decoding and display.
+
 ## Setup
 
 From the repository root, create a dedicated environment. The default video configuration uses an NVIDIA GPU, 4-bit model loading and an OpenCV display. Install PyTorch and torchvision for your CUDA version before installing the remaining requirements.

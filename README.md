@@ -8,6 +8,8 @@ RVOS produces pixel masks; OVOT produces bounding boxes.
 | [RVOS](rvos/README.md) | Whisper / text → Qwen → YOLO-Seg + optical flow | Target mask | `rvos/src/single_video.py` |
 | [OVOT](ovot/README.md) | Text query → GroundingDINO → KCF | Target bounding box | `ovot/run.sh` |
 
+On an RTX 4090, the RVOS variant with half-resolution optical flow processed frames after the first mask at **31.9 FPS**, **1.98×** the throughput of StreamingRVOS-1B (16.1 FPS). Its masks matched the full-resolution RVOS variant pixel for pixel on all 403 test frames. [RVOS benchmark](rvos/README.md#benchmark)
+
 ## Pipeline
 
 ![Two inference pipelines. RVOS grounds a command with Qwen2.5-VL, selects a YOLO mask and propagates it with optical flow. OVOT sends indexed GroundingDINO detections to a KCF tracker that follows the target between corrections.](docs/media/pipeline.png)
