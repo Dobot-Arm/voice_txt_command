@@ -6,7 +6,7 @@ RVOS produces pixel masks; OVOT produces bounding boxes.
 | Project | Pipeline | Output | Entry point |
 | --- | --- | --- | --- |
 | [RVOS](rvos/README.md) | Whisper / text → Qwen → YOLO-Seg + optical flow | Target mask | `rvos/src/single_video.py` |
-| [OVOT](ovot/README.md) | Text query → GroundingDINO → C++ KCF | Target bounding box | `ovot/run.sh` |
+| [OVOT](ovot/README.md) | Text query → GroundingDINO → KCF | Target bounding box | `ovot/run.sh` |
 
 ## Pipeline
 

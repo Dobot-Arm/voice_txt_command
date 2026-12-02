@@ -1,10 +1,10 @@
 # Open-Vocabulary Object Tracking
 
-Track one object in a video file using a fixed text query. GroundingDINO returns a bounding box asynchronously. The C++ process uses that detection to initialize or correct a KCF tracker, follows the object between detections, and writes an annotated MP4. [Watch the recorded cup demo](demo_brown_cup_640p.mp4).
+Track one object in a video file using a fixed text query. GroundingDINO returns bounding boxes asynchronously to initialize or correct the KCF tracker. KCF follows the object between detections, and the program saves the result as an annotated MP4. [Watch the recorded cup demo](demo_brown_cup_640p.mp4).
 
 ## Setup
 
-Use Linux with an NVIDIA GPU. The detector uses CUDA and the build needs a C++17 compiler, pkg-config, wget and OpenCV 4 development libraries **with the contrib tracking module**. On Debian or Ubuntu those libraries are provided by `libopencv-dev` and `libopencv-contrib-dev`.
+Use Linux with an NVIDIA GPU and CUDA. The tracker needs OpenCV 4 **with the contrib tracking module**. On Debian or Ubuntu, install `build-essential`, `pkg-config`, `wget`, `libopencv-dev` and `libopencv-contrib-dev` before running setup.
 
 From the repository root, create a dedicated environment. Install PyTorch and torchvision for your CUDA version, then run setup from `ovot/`. The script installs the Python dependencies, builds `kcf_main` and downloads the GroundingDINO Swin-B weights, config and BERT encoder into `models/`.
 
