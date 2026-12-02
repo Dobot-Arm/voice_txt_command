@@ -8,29 +8,23 @@ RVOS produces pixel masks; OVOT produces bounding boxes.
 | [RVOS](rvos/README.md) | Whisper / text → Qwen → YOLO-Seg + optical flow | Target mask | `rvos/src/single_video.py` |
 | [OVOT](ovot/README.md) | Text query → GroundingDINO → C++ KCF | Target bounding box | `ovot/run.sh` |
 
-## Repository layout
+## Pipeline
 
-```text
-rvos/       Original referring-video-object-segmentation implementation
-ovot/       GroundingDINO + KCF implementation and demo
-```
+![Two inference pipelines. RVOS grounds a command with Qwen2.5-VL, selects a YOLO mask and propagates it with optical flow. OVOT sends indexed GroundingDINO detections to a KCF tracker that follows the target between corrections.](docs/media/pipeline.png)
 
-Each project keeps its own dependencies, models, setup instructions and runtime directory.
-Start with the project README; these historical prototypes have documented runtime limitations.
-Neither project currently provides a robot-control integration.
+**(a) RVOS.** When a command arrives, the system buffers incoming frames while Qwen2.5-VL locates the target. It seeds the mask from the YOLO instance whose box overlaps the predicted box most, then replays the buffered frames. On each subsequent frame, optical flow warps the previous mask. A candidate with positive box overlap supplies the new mask. If none overlaps, the warped mask carries forward. [Segmentation implementation](rvos/src/single_video.py)
 
-## RVOS
+**(b) OVOT.** GroundingDINO returns a box with its source frame index. A confident detection near the tracked object confirms its position. A confident detection that starts or corrects a track initializes KCF on the buffered source frame when available and advances it toward the current frame. The dashed arrow marks this asynchronous return. [Detector](ovot/gdino_pipe_server.py) · [Tracker](ovot/kcf_main.cpp)
 
-Language selects an object, YOLO supplies instance masks, and optical flow associates the target across frames.
-The directory also contains the earlier audio-to-command and image-localization tools.
-See [setup and video workflow](rvos/README.md).
+[Vector PDF](docs/media/pipeline.pdf) · [Editable PowerPoint figure](docs/media/pipeline.pptx)
 
-## OVOT
+## Demo
 
-GroundingDINO locates the described object and a lightweight KCF tracker follows its bounding box.
-See [setup, demo and current limitations](ovot/README.md).
+| RVOS · predicted mask | OVOT · tracked box |
+| :---: | :---: |
+| ![RVOS follows the brown cup with a green mask as the camera moves.](docs/media/rvos-demo.gif) | ![OVOT follows the brown cup with a yellow bounding box as the camera moves.](docs/media/ovot-demo.gif) |
 
-[Download the OVOT demo](ovot/demo_brown_cup_640p.mp4).
+The left clip shows the original 640 × 360 optical-flow run from the September 18 RVOS cup experiment (`video2_brown`, source frames 90–270). The right clip is an excerpt from the archived OVOT demo. Each loop follows its own recording. [Full OVOT video](ovot/demo_brown_cup_640p.mp4)
 
 ## Branches and source versions
 
