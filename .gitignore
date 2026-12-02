@@ -21,3 +21,8 @@ __pycache__/
 
 # OS
 .DS_Store
+
+# RVOS datasets and local model cache
+data/
+hf_models/
+.venv/

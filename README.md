@@ -1,55 +1,47 @@
-# Open-Vocabulary Real-Time Object Tracker
+# Language-Guided Object Segmentation and Tracking
 
-End-to-end voice-guided object tracking system.
-Voice input → ASR → NLP → Open-vocabulary detection → Real-time tracking.
+Two implementations connect spoken or written object descriptions to video perception:
+RVOS produces pixel masks; OVOT produces bounding boxes.
 
-## Architecture
-```
-Voice Input (socket audio stream)
-    ↓ High-pass filter + VAD
-    ↓ Whisper ASR (~50ms)
-    ↓ spaCy NLP (~3ms)
-    ↓ "brown cup"
-C++ main process (KCF tracker, ~3ms/frame)
-    ↕ pipe + shared memory
-Python subprocess (Grounding DINO, ~70ms async)
-```
+| Project | Pipeline | Output | Entry point |
+| --- | --- | --- | --- |
+| [RVOS](rvos/README.md) | Whisper / text → Qwen → YOLO-Seg + optical flow | Target mask | `rvos/src/single_video.py` |
+| [OVOT](ovot/README.md) | Text query → GroundingDINO → C++ KCF | Target bounding box | `ovot/run.sh` |
 
-## Directory Structure
-```
-├── kcf_main.cpp              # C++ KCF tracker
-├── gdino_pipe_server.py      # Grounding DINO detection server
-├── voice_input.py            # Voice input: ASR + VAD + NLP
-├── requirements.txt          # Python dependencies
-├── setup.sh                  # One-click install
-├── run.sh                    # Launch tracker
-└── models/                   # Created by setup.sh
-    ├── bert-base-uncased/    # BERT (~420MB)
-    ├── groundingdino_swinb_cogcoor.pth  # GDino (~895MB)
-    └── GroundingDINO_SwinB.cfg.py
+## Repository layout
+
+```text
+rvos/       Original referring-video-object-segmentation implementation
+ovot/       GroundingDINO + KCF implementation and demo
 ```
 
-## Quick Start
-```bash
-# 1. Setup (one-time)
-bash setup.sh
+Each project keeps its own dependencies, models, setup instructions and runtime directory.
+Start with the project README; these historical prototypes have documented runtime limitations.
+Neither project currently provides a robot-control integration.
 
-# 2. Run with text query
-bash run.sh --video input.mp4 --query "brown cup"
+## RVOS
 
-# 3. Run with voice input (start audio client separately)
-bash run.sh --video input.mp4 --voice
-```
+Language selects an object, YOLO supplies instance masks, and optical flow associates the target across frames.
+The directory also contains the earlier audio-to-command and image-localization tools.
+See [setup and video workflow](rvos/README.md).
 
-## Demo
+## OVOT
 
-Tracking "brown cup" on 640p video (RTX 5090):
+GroundingDINO locates the described object and a lightweight KCF tracker follows its bounding box.
+See [setup, demo and current limitations](ovot/README.md).
 
-https://github.com/Liiizhen/voice_txt_command/raw/main/demo_brown_cup_640p.mp4
+[Download the OVOT demo](ovot/demo_brown_cup_640p.mp4).
 
-## Performance (RTX 5090)
+## Branches and source versions
 
-| Resolution | KCF Tracker | Grounding DINO (async) | Skip |
-|-----------|------------|----------------------|------|
-| 640p | ~3ms/frame | ~70ms | 0 |
-| 1080p | ~3ms/frame | ~70ms | ~4% |
+Both projects now live together on `main`; use directories to select a project.
+
+| Historical branch | Role | Imported version |
+| --- | --- | --- |
+| `referring-video-object-segmentation` | Original RVOS snapshot | `02c2796` → `rvos/` |
+| `open-vocabulary-object-tracking` | Original OVOT snapshot | `6719aae` → `ovot/` |
+| `feature/live-tracker` | Camera and motion-prediction extension of OVOT | Kept separate; not imported |
+
+Future feature work can use short-lived branches and merge into the relevant directory on `main`.
+Historical branches remain available for reproducing earlier layouts.
+The separate StreamingRVOS / Cutie research experiments are not included in this repository.
